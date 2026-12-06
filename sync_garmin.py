@@ -32,8 +32,9 @@ def main():
     # Get credentials from environment variables
     garmin_email = os.environ.get('GARMIN_EMAIL')
     garmin_password = os.environ.get('GARMIN_PASSWORD')
+    garmin_tokens = os.environ.get('GARMINTOKENS')
     google_creds_json = os.environ.get('GOOGLE_CREDENTIALS')
-    sheet_id = os.environ.get('SHEET_ID')  # Add sheet ID from environment
+    sheet_id = os.environ.get('SHEET_ID')
     
     # For local testing: try to load from credentials.json file
     if not google_creds_json and os.path.exists('credentials.json'):
@@ -41,8 +42,9 @@ def main():
         with open('credentials.json', 'r') as f:
             google_creds_json = f.read()
     
-    if not all([garmin_email, garmin_password, google_creds_json, sheet_id]):
+    if not all([google_creds_json, sheet_id]) or not (garmin_tokens or (garmin_email and garmin_password)):
         print("❌ Missing required environment variables")
+        print(f"   GARMINTOKENS: {'✓' if garmin_tokens else '✗'}")
         print(f"   GARMIN_EMAIL: {'✓' if garmin_email else '✗'}")
         print(f"   GARMIN_PASSWORD: {'✓' if garmin_password else '✗'}")
         print(f"   GOOGLE_CREDENTIALS: {'✓' if google_creds_json else '✗'}")
@@ -52,17 +54,21 @@ def main():
     # Connect to Garmin
     print("Connecting to Garmin...")
     try:
-        garmin = Garmin(garmin_email, garmin_password)
-        garmin.login()
+        if garmin_tokens:
+            garmin = Garmin()
+            garmin.login(garmin_tokens)
+        else:
+            garmin = Garmin(garmin_email, garmin_password)
+            garmin.login()
         print("✅ Connected to Garmin")
     except Exception as e:
         print(f"❌ Failed to connect to Garmin: {e}")
         return
     
-    # Get recent activities (last 7 days)
+    # Get recent activities (45 activities for one-off backfill)
     print("Fetching recent activities...")
     try:
-        activities = garmin.get_activities(0, 45)  # Get last 20 activities
+        activities = garmin.get_activities(0, 45)
         print(f"Found {len(activities)} total activities")
     except Exception as e:
         print(f"❌ Failed to fetch activities: {e}")
@@ -92,7 +98,7 @@ def main():
             ]
         )
         client = gspread.authorize(creds)
-        sheet = client.open("Garmin Data").sheet1
+        sheet = client.open_by_key(sheet_id).sheet1
         print("✅ Connected to Google Sheets")
     except Exception as e:
         print(f"❌ Failed to connect to Google Sheets: {e}")
