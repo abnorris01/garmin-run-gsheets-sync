@@ -55,7 +55,13 @@ def main():
     try:
         garmin = Garmin(garmin_email, garmin_password)
         if garmin_tokens:
-            garmin.login(garmin_tokens.strip())
+            token_str = garmin_tokens.strip()
+            if hasattr(garmin, 'client') and hasattr(garmin.client, 'loads'):
+                garmin.client.loads(token_str)
+            else:
+                token_dir = "/tmp/garmin_tokens"
+                os.makedirs(token_dir, exist_ok=True)
+                garmin.login(token_str)
         else:
             garmin.login()
         print("✅ Connected to Garmin")
