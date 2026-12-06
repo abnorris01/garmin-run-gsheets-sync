@@ -54,11 +54,10 @@ def main():
     # Connect to Garmin
     print("Connecting to Garmin...")
     try:
+        garmin = Garmin(garmin_email, garmin_password)
         if garmin_tokens:
-            garmin = Garmin()
-            garmin.login(garmin_tokens)
+            garmin.garth.loads(garmin_tokens)
         else:
-            garmin = Garmin(garmin_email, garmin_password)
             garmin.login()
         print("✅ Connected to Garmin")
     except Exception as e:
