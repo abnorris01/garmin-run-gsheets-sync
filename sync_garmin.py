@@ -42,9 +42,8 @@ def main():
         with open('credentials.json', 'r') as f:
             google_creds_json = f.read()
     
-    if not all([google_creds_json, sheet_id]) or not (garmin_tokens or (garmin_email and garmin_password)):
+    if not all([garmin_email, garmin_password, google_creds_json, sheet_id]):
         print("❌ Missing required environment variables")
-        print(f"   GARMINTOKENS: {'✓' if garmin_tokens else '✗'}")
         print(f"   GARMIN_EMAIL: {'✓' if garmin_email else '✗'}")
         print(f"   GARMIN_PASSWORD: {'✓' if garmin_password else '✗'}")
         print(f"   GOOGLE_CREDENTIALS: {'✓' if google_creds_json else '✗'}")
@@ -56,7 +55,7 @@ def main():
     try:
         garmin = Garmin(garmin_email, garmin_password)
         if garmin_tokens:
-            garmin.garth.loads(garmin_tokens)
+            garmin.login(garmin_tokens.strip())
         else:
             garmin.login()
         print("✅ Connected to Garmin")
