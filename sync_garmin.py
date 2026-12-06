@@ -63,10 +63,10 @@ def main():
         print(f"❌ Failed to connect to Garmin: {e}")
         return
     
-    # Get recent activities (45 activities for one-off backfill)
+    # Get recent activities (20 activities)
     print("Fetching recent activities...")
     try:
-        activities = garmin.get_activities(0, 45)
+        activities = garmin.get_activities(0, 20)
         print(f"Found {len(activities)} total activities")
     except Exception as e:
         print(f"❌ Failed to fetch activities: {e}")
