@@ -24,6 +24,7 @@ jobs:
       
       - name: Run sync script
         env:
+          GARMINTOKENS: ${{ secrets.GARMINTOKENS }}
           GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
           GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
           GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
